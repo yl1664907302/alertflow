@@ -1,0 +1,28 @@
+{
+  "name": "alertflow-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@douyinfe/semi-icons": "^2.97.0",
+    "@douyinfe/semi-ui": "^2.97.0",
+    "@semi-bot/semi-theme-universedesign": "^1.0.13",
+    "@visactor/react-vchart": "^2.0.22",
+    "@visactor/vchart-semi-theme": "^1.12.3",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.13"
+  }
+}

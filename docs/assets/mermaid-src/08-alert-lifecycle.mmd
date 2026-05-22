@@ -1,0 +1,17 @@
+stateDiagram-v2
+  [*] --> Received
+  Received --> Silenced: 命中静默
+  Received --> Deduplicated: 未静默
+  Deduplicated --> Grouped: 进入聚合包
+  Grouped --> StormMode: 触发风暴
+  Grouped --> Notified: 正常通知
+  StormMode --> SummaryNotified: 摘要通知
+  Notified --> Acknowledged: 人工认领
+  Notified --> Escalated: 超时未认领
+  Escalated --> Acknowledged: 人工认领
+  Acknowledged --> Investigating: 开始处理
+  Investigating --> Resolved: 上游恢复
+  Resolved --> Closed: 人工关闭
+  SummaryNotified --> Resolved: 上游恢复
+  Silenced --> [*]
+  Closed --> [*]

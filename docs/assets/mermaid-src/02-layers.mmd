@@ -1,0 +1,16 @@
+flowchart TB
+  layer1["接入层<br/>Webhook Gateway / Provider Adapter / Auth"]
+  layer2["标准化层<br/>Field Mapping / Value Mapping / Canonical AlertEvent"]
+  layer3["治理键层<br/>dedup_key / group_key / storm_key"]
+  layer4["策略层<br/>Dedup / Aggregation / Storm / Inhibit / Escalation"]
+  layer5["投递层<br/>Notification Dispatcher / Retry / Rate Limit"]
+  layer6["展示层<br/>Current Alerts / History / Groups / Storms / Timeline"]
+  layer7["存储层<br/>DB / Cache / Raw Payload Archive"]
+
+  layer1 --> layer2
+  layer2 --> layer3
+  layer3 --> layer4
+  layer4 --> layer5
+  layer4 --> layer6
+  layer4 --> layer7
+  layer6 --> layer7

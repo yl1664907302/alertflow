@@ -1,0 +1,11 @@
+flowchart LR
+  alertmanager["Alertmanager / Grafana / Custom Webhook"]
+  app["AlertFlow 单体服务<br/>API + Worker + Web UI"]
+  sqlite["SQLite<br/>MVP 默认存储"]
+  feishu["飞书 / 钉钉"]
+  browser["浏览器管理台"]
+
+  alertmanager --> app
+  app <--> sqlite
+  app --> feishu
+  browser --> app

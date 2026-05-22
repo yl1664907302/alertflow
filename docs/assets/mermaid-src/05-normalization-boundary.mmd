@@ -1,0 +1,13 @@
+flowchart LR
+  raw["Raw Payload<br/>任意外部 JSON"]
+  mapping["Namespace Mapping<br/>理解外部字段"]
+  canonical["Canonical AlertEvent<br/>统一内部事件"]
+  keys["Governance Keys<br/>dedup_key / group_key / storm_key"]
+  strategy["Strategy Engine<br/>只读取核心字段和 key"]
+
+  raw --> mapping
+  mapping --> canonical
+  canonical --> keys
+  keys --> strategy
+
+  raw -. "仅审计 / 调试 / 回放" .-> canonical

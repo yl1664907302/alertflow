@@ -1,0 +1,25 @@
+{
+  "addr": ":8080",
+  "redis": {
+    "addr": "127.0.0.1:6379",
+    "password": "",
+    "db": 99
+  },
+  "loki": {
+    "enabled": false,
+    "base_url": "http://127.0.0.1:3100",
+    "push_path": "/loki/api/v1/push",
+    "query_range_path": "/loki/api/v1/query_range"
+  },
+  "database": {
+    "conn_max_idle_time_sec": 600,
+    "conn_max_lifetime_sec": 1800,
+    "driver": "mysql",
+    "max_idle_conns": 5,
+    "max_open_conns": 10,
+    "mysql_dsn": "user:password@tcp(127.0.0.1:3306)/alertflow?charset=utf8mb4&parseTime=true&loc=UTC",
+    "ping_timeout_sec": 5,
+    "startup_max_retries": 10,
+    "startup_retry_interval_sec": 2
+  }
+}

@@ -1,0 +1,20 @@
+flowchart LR
+  sources["告警源<br/>Alertmanager / Grafana / Zabbix / Custom"]
+  api["API Gateway<br/>Webhook + Management API"]
+  queue["Queue<br/>Redis Stream / NATS"]
+  worker["Strategy Worker<br/>治理策略执行"]
+  db["MySQL / PostgreSQL"]
+  redis["Redis<br/>窗口计数 / 延迟任务 / 缓存"]
+  notifier["Notifier Worker"]
+  web["Web Console"]
+  channels["通知渠道<br/>飞书 / 钉钉 / 企业微信 / 邮件"]
+
+  sources --> api
+  api --> queue
+  api <--> db
+  worker --> queue
+  worker <--> db
+  worker <--> redis
+  worker --> notifier
+  notifier --> channels
+  web --> api

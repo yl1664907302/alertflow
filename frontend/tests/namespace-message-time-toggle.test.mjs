@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const apiSource = readFileSync(resolve(__dirname, '../src/api.ts'), 'utf8');
+const appSource = readFileSync(resolve(__dirname, '../src/App.tsx'), 'utf8');
+
+assert.match(apiSource, /export type NamespaceMessageTimeField = 'received_at' \| 'triggered_at' \| 'ended_at';/, 'message API should expose received, triggered, and ended time selectors');
+assert.match(apiSource, /triggered_at\?:\s*string;/, 'namespace messages should expose triggered_at from the backend');
+assert.match(apiSource, /ended_at\?:\s*string;/, 'namespace messages should expose ended_at from the backend');
+assert.match(apiSource, /time_field=\$\{encodeURIComponent\(timeField\)\}/, 'message list API should pass the selected time field to the backend');
+assert.match(appSource, /triggeredAt:\s*formatTime\(item\.triggered_at \?\? item\.standard_values\?\.starts_at \?\? ''\)/, 'message rows should display starts_at when older responses omit triggered_at');
+assert.match(appSource, /endedAt:\s*formatTime\(item\.ended_at \?\? item\.standard_values\?\.ends_at \?\? ''\)/, 'message rows should display ends_at when older responses omit ended_at');
+assert.match(appSource, /return `\$\{date\.getFullYear\(\)\}-\$\{padDatePart\(date\.getMonth\(\) \+ 1\)\}-\$\{padDatePart\(date\.getDate\(\)\)\} \$\{padDatePart\(date\.getHours\(\)\)\}:\$\{padDatePart\(date\.getMinutes\(\)\)\}:\$\{padDatePart\(date\.getSeconds\(\)\)\}`;/, 'message time values should include date and time');
+assert.doesNotMatch(appSource, /toLocaleTimeString/, 'message time values should not render time-only strings');
+assert.match(appSource, /dataIndex: messageTimeField === 'ended_at' \? 'endedAt' : messageTimeField === 'triggered_at' \? 'triggeredAt' : 'receivedAt',\n\s+width: 168,/, 'message time column should be wide enough for date and time');
+assert.match(appSource, /<Text className="message-time-cell" type="tertiary">\{value \|\| '-'\}<\/Text>/, 'message time values should use a no-wrap cell style');
+assert.match(appSource, /const \[messageTimeField,\s*setMessageTimeField\]/, 'namespace detail should track the selected message time field');
+assert.match(appSource, /const messageRequestId = useRef\(0\);/, 'namespace messages should ignore stale refresh responses');
+assert.match(appSource, /const \[messagesRefreshing,\s*setMessagesRefreshing\]/, 'namespace detail should track background message refreshes separately');
+assert.match(appSource, /const messageTimeLabels: Record<NamespaceMessageTimeField, string> = \{[\s\S]*received_at: '接收时间'[\s\S]*triggered_at: '触发时间'[\s\S]*ended_at: '恢复时间'/, 'message table should name all supported time fields');
+assert.match(appSource, /props\.namespace\.mapping\?\.starts_at/, 'triggered sorting should only be available when starts_at is mapped');
+assert.match(appSource, /props\.namespace\.mapping\?\.ends_at/, 'ended sorting should only be available when ends_at is mapped');
+assert.match(appSource, /availableMessageTimeFields\.length <= 1/, 'time switch should be disabled when no mapped time fields are available');
+assert.match(appSource, /setMessageTimeField\('received_at'\)/, 'time mode should reset to received_at when the selected mapped field is unavailable');
+assert.match(appSource, /IconChevronUpDown,/, 'message time switch should import an up/down icon');
+assert.match(appSource, /icon=\{<IconChevronUpDown \/>\}/, 'message time switch should render the up/down icon in the button');
+assert.match(appSource, /aria-label=\{timeToggleTitle\}/, 'message time switch should describe the target sort field');
+assert.match(appSource, /title=\{timeToggleTitle\}/, 'message time switch should expose the target sort field as a tooltip');
+assert.doesNotMatch(appSource, /<Button[\s\S]*className="message-time-toggle-button"[\s\S]*>\s*\{nextTimeTitle\}\s*<\/Button>/, 'message time switch should not show both time labels at once');
+assert.match(appSource, /buildNamespaceMessageColumns\(displayFields,\s*messageTimeField,\s*availableMessageTimeFields,\s*toggleMessageTimeField,\s*messagesRefreshing\)/, 'message columns should receive available modes, the toggle handler, and refresh state');
+assert.match(appSource, /listNamespaceMessages\(props\.namespace\.key,\s*5,\s*messageTimeField\)/, 'switching the time field should re-query messages');
+assert.match(appSource, /const showMessagesTableLoading = messagesLoading && messages\.length === 0;/, 'recent messages should only show table loading before any rows exist');
+assert.match(appSource, /const timeToggleTitle = canSwitchTimeField \? `按\$\{nextTimeTitle\}排序` : '未映射 starts_at 或 ends_at，无法切换排序时间';/, 'icon-only time switch should explain disabled state');
+
+const recentTableStart = appSource.indexOf('<Table\n            className="recent-messages-table"');
+const recentTableEnd = appSource.indexOf('/>', recentTableStart);
+assert.notEqual(recentTableStart, -1, 'recent messages table should exist');
+assert.notEqual(recentTableEnd, -1, 'recent messages table should be bounded');
+const recentTable = appSource.slice(recentTableStart, recentTableEnd);
+assert.match(recentTable, /loading=\{showMessagesTableLoading\}/, 'recent message refreshes should not flicker the populated table');
+assert.match(recentTable, /className="recent-messages-table"/, 'recent messages table should have a stable class for visible scrollbar styling');
+
+const css = readFileSync(resolve(__dirname, '../src/styles.css'), 'utf8');
+const toggleButtonRule = css.match(/\.message-time-toggle-button\.semi-button\s*\{(?<body>[^}]+)\}/)?.groups?.body;
+const toggleIconRule = css.match(/\.message-time-toggle-button\s+\.semi-icon\s*\{(?<body>[^}]+)\}/)?.groups?.body;
+assert.ok(toggleButtonRule, 'message time icon button should have a CSS rule');
+assert.ok(toggleIconRule, 'message time icon should have a CSS rule');
+assert.match(toggleButtonRule, /min-width:\s*24px;/, 'icon-only time switch should be compact');
+assert.match(toggleButtonRule, /width:\s*24px;/, 'icon-only time switch should keep stable width');
+assert.match(toggleIconRule, /color:\s*#1663d8;/, 'time switch icon should be blue');
+assert.match(css, /\.message-time-cell\.semi-typography\s*\{[\s\S]*white-space:\s*nowrap;[\s\S]*\}/, 'message time values should stay on one line');
+assert.match(css, /\.recent-messages-table\s+\.semi-table-body\s*\{[\s\S]*scrollbar-gutter:\s*stable;/, 'recent messages scrollbar gutter should be reserved without waiting for hover');
+assert.match(css, /\.recent-messages-table\s+\.semi-table-body::-webkit-scrollbar-thumb\s*\{[\s\S]*background:\s*#c7d0dd;/, 'recent messages scrollbar thumb should be visible before hover');

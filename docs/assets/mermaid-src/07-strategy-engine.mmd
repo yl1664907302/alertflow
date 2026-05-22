@@ -1,0 +1,20 @@
+flowchart LR
+  event["AlertEvent + Keys"]
+
+  silence["Silence Matcher<br/>静默匹配"]
+  dedup["Dedup Processor<br/>去重和状态更新"]
+  aggregate["Aggregation Manager<br/>聚合窗口"]
+  storm["Storm Detector<br/>风暴检测"]
+  inhibit["Inhibit Processor<br/>抑制 / 降频"]
+  escalation["Escalation Engine<br/>升级状态机"]
+  notify["Notification Decision<br/>通知决策"]
+  timeline["Timeline Recorder<br/>处理时间线"]
+
+  event --> silence
+  silence --> dedup
+  dedup --> aggregate
+  aggregate --> storm
+  storm --> inhibit
+  inhibit --> escalation
+  escalation --> notify
+  notify --> timeline

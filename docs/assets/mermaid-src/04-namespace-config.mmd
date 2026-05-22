@@ -1,0 +1,18 @@
+flowchart TB
+  namespace["Namespace<br/>告警通道空间"]
+
+  webhook["Webhook Endpoint<br/>namespace + provider"]
+  auth["Auth Config<br/>token / secret"]
+  mapping["Field Mapping<br/>JSONPath -> AlertEvent"]
+  valuemap["Value Maps<br/>status / severity"]
+  keys["Key Templates<br/>dedup / group / storm"]
+  strategy["Strategy Config<br/>聚合 / 风暴 / 升级 / 静默"]
+  notify["Notification Routes<br/>通知对象 / 渠道 / 模板"]
+
+  namespace --> webhook
+  namespace --> auth
+  namespace --> mapping
+  namespace --> valuemap
+  namespace --> keys
+  namespace --> strategy
+  namespace --> notify

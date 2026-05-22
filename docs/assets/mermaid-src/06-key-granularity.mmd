@@ -1,0 +1,7 @@
+flowchart TB
+  storm["storm_key<br/>最粗粒度<br/>服务 / 集群 / namespace"]
+  group["group_key<br/>中等粒度<br/>同类告警聚合包"]
+  dedup["dedup_key<br/>最细粒度<br/>一条具体告警"]
+
+  storm --> group
+  group --> dedup

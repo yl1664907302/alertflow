@@ -1,0 +1,28 @@
+sequenceDiagram
+  participant Source as 告警源
+  participant Gateway as Webhook Gateway
+  participant Namespace as Namespace Config
+  participant Mapper as Field Mapper
+  participant KeyGen as Key Generator
+  participant Engine as Strategy Engine
+  participant Store as Storage
+  participant Notify as Notifier
+
+  Source->>Gateway: POST /webhooks/:namespace/:provider
+  Gateway->>Namespace: 查询 namespace 配置
+  Namespace-->>Gateway: mapping / keys / strategy / secret
+  Gateway->>Gateway: 校验 token / secret
+  Gateway->>Store: 保存 raw payload
+  Gateway->>Mapper: 执行字段映射
+  Mapper-->>Gateway: Canonical AlertEvent
+  Gateway->>Gateway: status / severity 归一化
+  Gateway->>KeyGen: 渲染治理 key 模板
+  KeyGen-->>Gateway: dedup_key / group_key / storm_key
+  Gateway->>Engine: 提交标准告警事件
+  Engine->>Store: 写入 alert_events
+  Engine->>Store: 更新 alert_current / alert_groups / alert_storms
+  Engine->>Engine: 执行去重 / 聚合 / 风暴 / 升级
+  Engine->>Notify: 发送通知或摘要
+  Notify-->>Engine: 投递结果
+  Engine->>Store: 写入 timeline
+  Gateway-->>Source: 200 OK

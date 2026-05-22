@@ -1,0 +1,53 @@
+flowchart LR
+  subgraph producers["告警生产系统"]
+    alertmanager["Alertmanager"]
+    grafana["Grafana Alerting"]
+    zabbix["Zabbix"]
+    cloud["云监控"]
+    custom["自定义业务系统"]
+  end
+
+  subgraph alertflow["AlertFlow 告警治理中心"]
+    gateway["Webhook Gateway<br/>/api/v1/webhooks/:namespace/:provider"]
+    auth["Namespace 鉴权<br/>token / secret"]
+    mapper["字段映射器<br/>raw payload -> AlertEvent"]
+    normalizer["值归一化<br/>status / severity"]
+    keygen["治理 Key 生成<br/>dedup_key / group_key / storm_key"]
+    engine["策略引擎<br/>去重 / 聚合 / 风暴 / 升级"]
+    notifier["通知分发器<br/>飞书 / 钉钉 / 企业微信 / 邮件"]
+    api["管理 API"]
+    ui["Web Console"]
+  end
+
+  subgraph storage["存储层"]
+    db["SQLite / MySQL<br/>事件 / 当前告警 / 聚合包 / 风暴 / 时间线"]
+    cache["内存缓存 / Redis 可选<br/>窗口计数 / 延迟队列 / 状态缓存"]
+  end
+
+  subgraph receivers["通知对象"]
+    users["值班人"]
+    groups["告警群"]
+    owners["负责人"]
+  end
+
+  alertmanager --> gateway
+  grafana --> gateway
+  zabbix --> gateway
+  cloud --> gateway
+  custom --> gateway
+
+  gateway --> auth
+  auth --> mapper
+  mapper --> normalizer
+  normalizer --> keygen
+  keygen --> engine
+
+  engine <--> db
+  engine <--> cache
+  engine --> notifier
+  notifier --> users
+  notifier --> groups
+  notifier --> owners
+
+  api <--> db
+  ui <--> api
